@@ -15,7 +15,7 @@ The Supabase project URL and publishable/anon key are designed for browser use. 
 
 ## Set up the first college authority
 
-Authority accounts cannot grant themselves authority through signup metadata. Use this one-time owner-controlled setup:
+Student registrations are active without manual college approval. Authority access remains separate and cannot be granted through signup metadata. Use this one-time owner-controlled setup for the first authority:
 
 1. Register through the student registration form using the official authority email and a unique student ID value such as AUTHORITY-1.
 2. If email confirmation is enabled, confirm the account.
@@ -31,18 +31,17 @@ Perform authority role changes only as the Supabase project owner in SQL Editor.
 
 ## Approval and data access
 
-- Signups create a student profile with pending approval; role and approval are set by a database trigger, not by browser input.
-- Email confirmation and college approval are separate. A student must verify email when enabled and must be approved by a college authority before using student actions.
-- Approved students can submit lost and found reports. A report appears in the public item list and announcements immediately with an **Under Review** label; the database creates one announcement per report. College authorities can approve or reject the report, and a rejection removes it from public views while preserving the record and decision note.
+- Signups create an active student profile; students do not wait for manual account approval. Role assignment is set by a database trigger, not by browser input. Supabase email confirmation, if enabled, is still required before the first sign-in.
+- Signed-in students can submit lost and found reports. A report appears in the public item list and announcements immediately with an **Under Review** label; the database creates one announcement per report. College authorities can approve or reject the report, and a rejection removes it from public views while preserving the record and decision note.
 - Public pages never show reporter names, student IDs, email addresses, phone numbers, or claim evidence. Students cannot contact each other through the site. Return requests are handled by college authorities.
-- Public item queries use an explicit safe column list. Reporter identifiers and contacts are only returned by the authority-gated `authority_items` view; the `my_items` view returns only the signed-in approved student's own reports.
-- Approved students can request a return for an approved found item they did not report. A student can have one active request per item; different students may request the same item. Only the claimant and college authorities can read claim evidence. The authority portal shows item details, claimant profile, and evidence; approval requires the authority to attest that the college ID matches, ownership evidence matches, and the item was handed directly to the claimant. The database checks these attestations and the claimant's approved student status, writes decisions to the audit log, rejects other active requests for that returned item, then marks it returned and closes its announcement.
+- Public item queries use an explicit safe column list. Reporter identifiers and contacts are only returned by the authority-gated `authority_items` view; the `my_items` view returns only the signed-in student's own reports.
+- Signed-in students can request a return for an approved found item they did not report. A student can have one active request per item; different students may request the same item. Only the claimant and college authorities can read claim evidence. The authority portal shows item details, claimant profile, and evidence; approval requires the authority to check the claimant's college ID in person, verify ownership evidence, and complete the physical handover. The database checks these attestations, writes decisions to the audit log, rejects other active requests for that returned item, then marks it returned and closes its announcement.
 - Authorities can resolve an approved lost report with an audited note, remove inappropriate or duplicate reports without erasing the record, and deactivate official announcements. Found items are marked returned only through the verified handover workflow.
 - Authority actions run through database functions that check the caller's approved authority profile. Direct browser updates to roles, approvals, claims, audit history, and announcements are denied.
 - Report photos are compressed in the browser and uploaded to a private Storage bucket. Short-lived signed URLs are created only when the viewer can read the related public report, their own report, or the authority queue.
 - The event date is stored as a calendar date. There is no approximate-time field.
 
-If you already ran the schema, run the updated supabase/schema.sql again in SQL Editor. It migrates the pending-claim constraint, report status checks, announcement trigger and policies, and installs the guarded return-review, report-removal, resolution, and announcement-management functions. The schema can be rerun safely.
+If you already ran the schema, run the updated supabase/schema.sql again in SQL Editor. It activates existing student accounts, removes the student-account review function, migrates the pending-claim constraint, report status checks, announcement trigger and policies, and installs the guarded return-review, report-removal, resolution, and announcement-management functions. The schema can be rerun safely.
 
 ## Run and deploy
 

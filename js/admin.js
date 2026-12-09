@@ -45,7 +45,6 @@ async function loadAdminDashboard() {
     setText("adminPendingClaims", stats.pendingClaims || 0);
     setText("adminUnderReview", stats.underReview || 0);
     setText("adminRejectedClaims", stats.rejectedClaims || 0);
-    renderPendingUsers(data.pendingUsers);
     renderPendingReports(data.pendingReports);
     renderPendingClaims(data.pendingClaims);
     authorityItems = data.items;
@@ -53,26 +52,6 @@ async function loadAdminDashboard() {
     renderClaimHistory(data.claimHistory);
     renderAnnouncements(data.announcements);
     renderAuditLog(data.audit);
-}
-
-function renderPendingUsers(users) {
-    const container = document.getElementById("pendingUsers");
-    if (!users.length) return showEmpty(container, "No student accounts need approval.");
-
-    container.innerHTML = users.map(user => `
-        <article class="admin-claim-card">
-            <div class="admin-card-header">
-                <div>
-                    <h3>${FindIt.escapeHTML(user.fullName)}</h3>
-                    <span>${FindIt.escapeHTML(user.email)} · Student ID ${FindIt.escapeHTML(user.studentId)}</span>
-                </div>
-                <span class="status-badge pending">Awaiting Approval</span>
-            </div>
-            <div class="admin-actions">
-                <button class="btn btn-success" data-admin-action="approve-student" data-id="${user.id}">Approve Account</button>
-                <button class="btn btn-danger" data-admin-action="reject-student" data-id="${user.id}">Reject Account</button>
-            </div>
-        </article>`).join("");
 }
 
 function renderPendingReports(reports) {
@@ -128,7 +107,7 @@ function renderPendingClaims(claims) {
                     <p><strong>Name:</strong> ${FindIt.escapeHTML(claim.claimantName)}</p>
                     <p><strong>Student ID:</strong> ${FindIt.escapeHTML(claim.studentId)}</p>
                     <p><strong>Email:</strong> ${FindIt.escapeHTML(claim.claimantEmail)}</p>
-                    <span class="status-badge ${claim.claimantRole === "student" && claim.claimantApprovalStatus === "approved" ? "approved" : "rejected"}">${claim.claimantRole === "student" && claim.claimantApprovalStatus === "approved" ? "Approved Student" : "Account Needs Review"}</span>
+                    <span class="status-badge pending">Verify student ID in person</span>
                 </div>
             </div>
             <div class="verification-evidence">
@@ -138,12 +117,12 @@ function renderPendingClaims(claims) {
             </div>
             <div class="verification-checklist">
                 <h4>Required before approving the return</h4>
-                <label><input type="checkbox" class="verify-check"> College ID matches this approved student profile</label>
+                <label><input type="checkbox" class="verify-check"> College ID was checked in person and matches the claimant</label>
                 <label><input type="checkbox" class="verify-check"> Ownership details match the item and available evidence</label>
                 <label><input type="checkbox" class="verify-check"> The item has been handed directly to this claimant</label>
             </div>
             <div class="admin-actions">
-                <button class="btn btn-success" data-admin-action="approve-claim" data-id="${FindIt.escapeHTML(claim.id)}" ${claim.claimantRole === "student" && claim.claimantApprovalStatus === "approved" ? "" : "disabled title=\"The claimant must have an approved student account.\""}>Approve Return & Mark Complete</button>
+                <button class="btn btn-success" data-admin-action="approve-claim" data-id="${FindIt.escapeHTML(claim.id)}">Approve Return &amp; Mark Complete</button>
                 <button class="btn btn-danger" data-admin-action="reject-claim" data-id="${FindIt.escapeHTML(claim.id)}">Reject Request</button>
             </div>
         </article>`).join("");
@@ -263,10 +242,9 @@ async function handleAuthorityAction(event) {
             handoverCompleted: checks[2].checked
         };
     }
-    const reasonActions = ["reject-student", "reject-report", "reject-claim", "remove-report", "resolve-lost"];
+    const reasonActions = ["reject-report", "reject-claim", "remove-report", "resolve-lost"];
     if (reasonActions.includes(action)) {
         const titles = {
-            "reject-student": ["Reject student account", "This reason is stored with the account decision."],
             "reject-report": ["Reject report", "Add the reason visible to the student in My Reports."],
             "reject-claim": ["Reject return request", "Add a reason visible to the claimant."],
             "remove-report": ["Remove report", "Explain why this public report should be removed."],
@@ -280,8 +258,7 @@ async function handleAuthorityAction(event) {
     }
 
     try {
-        if (action.endsWith("student")) await FindIt.decideStudent(id, decision, reason);
-        else if (action === "approve-report" || action === "reject-report") await FindIt.decideItem(id, decision, reason);
+        if (action === "approve-report" || action === "reject-report") await FindIt.decideItem(id, decision, reason);
         else if (action === "approve-claim" || action === "reject-claim") await FindIt.decideClaim(id, decision, reason, verification);
         else if (action === "remove-report") await FindIt.removeItem(id, reason);
         else if (action === "resolve-lost") await FindIt.resolveLostReport(id, reason);

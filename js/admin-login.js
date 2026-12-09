@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     FindIt.getSession().then(user => {
-        if (user && user.approvalStatus === "approved") {
+        if (user && (user.role === "student" || (user.role === "authority" && user.approvalStatus === "approved"))) {
             window.location.replace(user.role === "authority" ? "admin.html" : "profile.html");
         }
     }).catch(() => {});

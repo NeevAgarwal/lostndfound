@@ -11,11 +11,17 @@ create table if not exists public.profiles (
     email text not null unique,
     student_id text not null check (char_length(trim(student_id)) between 2 and 80),
     role text not null default 'student' check (role in ('student', 'authority')),
-    approval_status text not null default 'pending' check (approval_status in ('pending', 'approved', 'rejected')),
+    approval_status text not null default 'approved' check (approval_status in ('pending', 'approved', 'rejected')),
     rejection_reason text not null default '',
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
+-- Student sign-in and student actions no longer require college account approval.
+-- Keep the status column for authority accounts and migrate existing students to active.
+alter table public.profiles alter column approval_status set default 'approved';
+update public.profiles
+   set approval_status = 'approved', rejection_reason = '', updated_at = now()
+ where role = 'student' and approval_status <> 'approved';
 create unique index if not exists profiles_student_id_unique on public.profiles (lower(student_id));
 
 create table if not exists public.items (
@@ -101,6 +107,7 @@ as $$
     );
 $$;
 
+-- Keep this helper name for existing RLS dependencies; student access now checks role only.
 create or replace function private.is_approved_student()
 returns boolean
 language sql stable security definer
@@ -110,7 +117,6 @@ as $$
         select 1 from public.profiles p
         where p.id = (select auth.uid())
           and p.role = 'student'
-          and p.approval_status = 'approved'
     );
 $$;
 revoke all on function private.is_authority() from public, anon, authenticated;
@@ -168,7 +174,7 @@ where i.approval_status in ('pending', 'approved')
   and i.status <> 'returned'
   and not exists (select 1 from public.announcements a where a.item_id = i.id);
 
--- Auth signups always become pending students. User metadata can never set role or approval.
+-- Auth signups become active students. User metadata can never set role or authority access.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql security definer
@@ -182,7 +188,7 @@ begin
         raise exception 'Full name and college student ID are required.';
     end if;
     insert into public.profiles (id, full_name, email, student_id, role, approval_status)
-    values (new.id, student_name, lower(new.email), student_number, 'student', 'pending');
+    values (new.id, student_name, lower(new.email), student_number, 'student', 'approved');
     return new;
 end;
 $$;
@@ -210,31 +216,8 @@ create trigger on_auth_user_email_updated_findit
     after update of email on auth.users
     for each row execute function public.sync_profile_email();
 
-create or replace function public.review_student_account(p_student_id uuid, p_decision text, p_reason text default '')
-returns void
-language plpgsql security definer
-set search_path = ''
-as $$
-declare
-    target public.profiles%rowtype;
-    reason_text text := trim(coalesce(p_reason, ''));
-begin
-    if not private.is_authority() then raise exception 'College authority access is required.'; end if;
-    if p_decision is null or p_decision not in ('approve', 'reject') then raise exception 'Invalid account decision.'; end if;
-    if p_decision = 'reject' and char_length(reason_text) < 5 then raise exception 'A rejection reason of at least five characters is required.'; end if;
-    select * into target from public.profiles where id = p_student_id for update;
-    if not found or target.role <> 'student' or target.approval_status <> 'pending' then
-        raise exception 'This student account is no longer waiting for review.';
-    end if;
-    update public.profiles
-       set approval_status = case when p_decision = 'approve' then 'approved' else 'rejected' end,
-           rejection_reason = case when p_decision = 'reject' then reason_text else '' end,
-           updated_at = now()
-     where id = p_student_id;
-    insert into public.audit_log (authority_id, action, target_type, target_id, note)
-    values (auth.uid(), p_decision || '_student', 'student', p_student_id::text, reason_text);
-end;
-$$;
+-- Remove the former authority-controlled student registration review operation.
+drop function if exists public.review_student_account(uuid, text, text);
 
 create or replace function public.review_item(p_item_id uuid, p_decision text, p_reason text default '')
 returns void
@@ -301,9 +284,9 @@ begin
     end if;
     if p_decision = 'approve' and not exists (
         select 1 from public.profiles p
-        where p.id = target.claimant_id and p.role = 'student' and p.approval_status = 'approved'
+        where p.id = target.claimant_id and p.role = 'student'
     ) then
-        raise exception 'The claimant account is no longer an approved student account.';
+        raise exception 'The claimant must have a student account.';
     end if;
     select * into item_row from public.items where id = target.item_id for update;
     if not found or item_row.status <> 'found' or item_row.approval_status <> 'approved' then
@@ -511,14 +494,12 @@ grant insert (item_id, claimant_id, ownership_proof, additional_proof, status)
 grant select on public.announcements to anon, authenticated;
 grant select on public.audit_log to authenticated;
 
-revoke all on function public.review_student_account(uuid, text, text) from public, anon;
 revoke all on function public.review_item(uuid, text, text) from public, anon;
 revoke all on function public.review_claim(uuid, text, text, boolean, boolean, boolean) from public, anon;
 revoke all on function public.create_official_announcement(text, text, text, text) from public, anon;
 revoke all on function public.remove_report(uuid, text) from public, anon;
 revoke all on function public.resolve_lost_report(uuid, text) from public, anon;
 revoke all on function public.deactivate_announcement(uuid) from public, anon;
-grant execute on function public.review_student_account(uuid, text, text) to authenticated;
 grant execute on function public.review_item(uuid, text, text) to authenticated;
 grant execute on function public.review_claim(uuid, text, text, boolean, boolean, boolean) to authenticated;
 grant execute on function public.create_official_announcement(text, text, text, text) to authenticated;

@@ -51,9 +51,9 @@ async function renderItemDetails() {
                 : item.type === "found"
                     ? item.claimPending
                         ? `<div class="verification-pending"><strong>Verification in Progress</strong><p>A return request is awaiting review.</p></div>`
-                        : user?.role === "student" && user.approvalStatus === "approved"
+                        : user?.role === "student"
                             ? `<button class="btn btn-primary" type="button" data-action="request-return">Request Return</button>`
-                            : `<a class="btn btn-primary" href="admin-login.html">Sign in with an approved student account to request return</a>`
+                            : `<a class="btn btn-primary" href="admin-login.html">Sign in with your student account to request return</a>`
                     : `<a href="report-found.html" class="btn btn-primary">Found This Item? Submit Found Report</a>`;
 
     const imageSource = FindIt.getSafeImageSource(item.image);

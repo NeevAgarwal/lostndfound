@@ -9,7 +9,7 @@ async function loadStudentDashboard() {
             window.location.replace("admin-login.html");
             return;
         }
-        if (user.role !== "student" || user.approvalStatus !== "approved") {
+        if (user.role !== "student") {
             window.location.replace(user.role === "authority" ? "admin.html" : "admin-login.html");
             return;
         }

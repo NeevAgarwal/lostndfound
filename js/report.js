@@ -14,8 +14,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
         const user = await FindIt.getSession();
-        if (!user || user.role !== "student" || user.approvalStatus !== "approved") {
-            showReportError("Sign in with an approved student account before submitting a report.");
+        if (!user || user.role !== "student") {
+            showReportError("Sign in with your student account before submitting a report.");
             form.querySelector('[type="submit"]').disabled = true;
             return;
         }

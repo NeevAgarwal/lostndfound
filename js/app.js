@@ -83,12 +83,9 @@ const FindIt = (() => {
                 await db().auth.signOut();
                 throw new Error("This account has no FindIt profile. Contact the college administrator.");
             }
-            if (profile.approvalStatus !== "approved") {
+            if (profile.role === "authority" && profile.approvalStatus !== "approved") {
                 await db().auth.signOut();
-                if (profile.approvalStatus === "rejected") {
-                    throw new Error(profile.rejectionReason ? "Account not approved: " + profile.rejectionReason : "Your student account was not approved. Contact a college authority.");
-                }
-                throw new Error("Your account is awaiting college authority approval. You can sign in after it is approved.");
+                throw new Error("This authority account has not been enabled. Contact the project administrator.");
             }
             return profile;
         },
@@ -108,7 +105,7 @@ const FindIt = (() => {
             if (result.data.session) await db().auth.signOut();
             return {
                 user: { email },
-                message: "Account created. Verify your email if prompted. A college authority must approve your student account before you can sign in."
+                message: "Account created. Verify your email if prompted, then sign in with your student account."
             };
         },
         async logout() { data(await db().auth.signOut()); },
@@ -134,8 +131,8 @@ const FindIt = (() => {
         async addItem(form) {
             const user = await currentUser();
             const profile = await getProfile(user.id);
-            if (!profile || profile.role !== "student" || profile.approvalStatus !== "approved") {
-                throw new Error("Only a college-approved student can submit reports.");
+            if (!profile || profile.role !== "student") {
+                throw new Error("Sign in with a student account to submit reports.");
             }
             const id = crypto.randomUUID();
             const row = {
@@ -200,17 +197,15 @@ const FindIt = (() => {
         async getAuthorityDashboard() {
             const client = db();
             const results = await Promise.all([
-                client.from("profiles").select("*").eq("role", "student").eq("approval_status", "pending").order("created_at"),
                 client.from("authority_items").select("*").order("created_at", { ascending: false }),
-                client.from("claims").select("*,item:items!claims_item_id_fkey(id,name,type,category,description,location,date),claimant:profiles!claims_claimant_id_fkey(full_name,student_id,email,role,approval_status)").order("created_at", { ascending: false }),
+                client.from("claims").select("*,item:items!claims_item_id_fkey(id,name,type,category,description,location,date),claimant:profiles!claims_claimant_id_fkey(full_name,student_id,email,role)").order("created_at", { ascending: false }),
                 client.from("announcements").select("*").order("created_at", { ascending: false }),
                 client.from("audit_log").select("*,authority:profiles!audit_log_authority_id_fkey(full_name)").order("created_at", { ascending: false }).limit(100)
             ]);
-            const profiles = data(results[0]) || [];
-            const rawItems = data(results[1]) || [];
-            const rawClaims = data(results[2]) || [];
-            const rawAnnouncements = data(results[3]) || [];
-            const rawAudit = data(results[4]) || [];
+            const rawItems = data(results[0]) || [];
+            const rawClaims = data(results[1]) || [];
+            const rawAnnouncements = data(results[2]) || [];
+            const rawAudit = data(results[3]) || [];
             const items = await withImages(rawItems.map(itemMap));
             const pendingIds = new Set(rawClaims.filter(row => row.status === "pending").map(row => row.item_id));
             items.forEach(item => { item.claimPending = pendingIds.has(item.id); });
@@ -218,7 +213,6 @@ const FindIt = (() => {
                 id: row.id, itemId: row.item_id, itemName: row.item?.name || "Item",
                 claimantName: row.claimant?.full_name || "", claimantEmail: row.claimant?.email || "",
                 studentId: row.claimant?.student_id || "", claimantRole: row.claimant?.role || "",
-                claimantApprovalStatus: row.claimant?.approval_status || "",
                 itemType: row.item?.type || "", itemCategory: row.item?.category || "",
                 itemDescription: row.item?.description || "", itemLocation: row.item?.location || "",
                 itemDate: row.item?.date || "", reporterId: "",
@@ -235,7 +229,7 @@ const FindIt = (() => {
                 authorityName: row.authority?.full_name || "College authority", createdAt: row.created_at
             }));
             return {
-                pendingUsers: profiles.map(profileMap), pendingReports: items.filter(item => item.approvalStatus === "pending"),
+                pendingReports: items.filter(item => item.approvalStatus === "pending"),
                 pendingClaims: claims.filter(claim => claim.status === "pending"), items, announcements, audit,
                 claimHistory: claims.filter(claim => claim.status !== "pending").slice(0, 30),
                 stats: {
@@ -253,8 +247,8 @@ const FindIt = (() => {
         async createClaimRequest(itemId, form) {
             const user = await currentUser();
             const profile = await getProfile(user.id);
-            if (!profile || profile.role !== "student" || profile.approvalStatus !== "approved") {
-                throw new Error("Only a college-approved student can request an item return.");
+            if (!profile || profile.role !== "student") {
+                throw new Error("Sign in with a student account to request an item return.");
             }
             const result = await db().from("claims").insert({
                 item_id: itemId, claimant_id: user.id, ownership_proof: String(form.ownershipProof || "").trim(),
@@ -265,9 +259,6 @@ const FindIt = (() => {
             }
             const row = data(result);
             return { claim: { id: row.id, itemId: row.item_id } };
-        },
-        async decideStudent(id, decision, reason) {
-            return callRpc("review_student_account", { p_student_id: id, p_decision: decision, p_reason: reason || "" });
         },
         async decideItem(id, decision, reason) {
             return callRpc("review_item", { p_item_id: id, p_decision: decision, p_reason: reason || "" });
@@ -438,7 +429,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         const user = await FindIt.getSession();
         links.forEach(link => {
-            if (!user || user.approvalStatus !== "approved") {
+            if (!user || (user.role !== "student" && !(user.role === "authority" && user.approvalStatus === "approved"))) {
                 link.href = "admin-login.html"; link.textContent = "Sign In";
             } else if (user.role === "authority") {
                 link.href = "admin.html"; link.textContent = "Authority Portal";
