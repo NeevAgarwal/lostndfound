@@ -46,12 +46,12 @@
             </p>
         </div>
 
-        <form id="reportForm" class="report-form">
+        <form id="reportForm" class="report-form" autocomplete="off">
 
             <input type="hidden" name="type" value="lost">
 
             <label for="itemName">Item Name *</label>
-            <input type="text" id="itemName" name="name" maxlength="120" placeholder="Example: Blue Backpack" required>
+            <input type="text" id="itemName" name="name" maxlength="120" autocomplete="off" placeholder="Example: Blue Backpack" required>
 
             <label for="itemCategory">Category *</label>
             <select id="itemCategory" name="category" required>
@@ -69,13 +69,13 @@
             </select>
 
             <label for="itemDescription">Description</label>
-            <textarea id="itemDescription" name="description" maxlength="2000" placeholder="Describe colour, brand and identifying marks. Do not include personal contact details or private account information."></textarea>
+            <textarea id="itemDescription" name="description" maxlength="2000" autocomplete="off" placeholder="Describe colour, brand and identifying marks. Do not include personal contact details or private account information."></textarea>
 
             <label for="itemLocation">Last Seen Location *</label>
-            <input type="text" id="itemLocation" name="location" maxlength="160" placeholder="Example: Library, Block B" required>
+            <input type="text" id="itemLocation" name="location" maxlength="160" autocomplete="off" placeholder="Example: Library, Block B" required>
 
             <label for="itemDate">Date *</label>
-            <input type="date" id="itemDate" name="date" required>
+            <input type="date" id="itemDate" name="date" autocomplete="off" required>
 
             <label for="itemImage">Item Image</label>
             <input type="file" id="itemImage" accept="image/jpeg,image/png,image/webp" aria-describedby="imageHelp">
