@@ -64,6 +64,7 @@ function renderPendingReports(reports) {
                 <div>
                     <span class="type-badge ${FindIt.escapeHTML(item.type)}">${FindIt.escapeHTML(item.type)}</span>
                     <h3>${FindIt.escapeHTML(item.name)}</h3>
+                    <small class="tag-number">LF-${FindIt.escapeHTML(item.id.slice(0, 6).toUpperCase())}</small>
                     <span>Submitted by ${FindIt.escapeHTML(item.reporterName)} · ID ${FindIt.escapeHTML(item.reporterStudentId)}</span>
                 </div>
                 <span class="status-badge pending">Pending Report Review</span>
@@ -90,6 +91,7 @@ function renderPendingClaims(claims) {
             <div class="admin-card-header">
                 <div>
                     <h3>${FindIt.escapeHTML(claim.itemName)}</h3>
+                    <small class="tag-number">LF-${FindIt.escapeHTML(claim.itemId.slice(0, 6).toUpperCase())}</small>
                     <span>Return request ${FindIt.escapeHTML(claim.id.slice(0, 8))} · ${FindIt.escapeHTML(claim.itemType)} report</span>
                 </div>
                 <span class="status-badge pending">Pending Ownership Review</span>
@@ -151,7 +153,7 @@ function renderItems(items) {
             <thead><tr><th>Item</th><th>Type</th><th>Location</th><th>Reporter</th><th>Review</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>${items.map(item => `
                 <tr>
-                    <td><strong>${FindIt.escapeHTML(item.name)}</strong><br><small>${FindIt.escapeHTML(item.category)} · ${FindIt.formatDate(item.date)}</small></td>
+                    <td><strong>${FindIt.escapeHTML(item.name)}</strong><br><small class="tag-number">LF-${FindIt.escapeHTML(item.id.slice(0, 6).toUpperCase())}</small><br><small>${FindIt.escapeHTML(item.category)} · ${FindIt.formatDate(item.date)}</small></td>
                     <td>${FindIt.escapeHTML(item.type)}</td>
                     <td>${FindIt.escapeHTML(item.location)}</td>
                     <td>${FindIt.escapeHTML(item.reporterName)}<br><small>${FindIt.escapeHTML(item.reporterStudentId)}</small></td>
@@ -175,6 +177,7 @@ function renderClaimHistory(claims) {
             <div>
                 <span class="status-badge ${FindIt.escapeHTML(claim.status)}">${FindIt.escapeHTML(FindIt.getStatusText(claim.status))}</span>
                 <h3>${FindIt.escapeHTML(claim.itemName)}</h3>
+                <small class="tag-number">LF-${FindIt.escapeHTML(claim.itemId.slice(0, 6).toUpperCase())}</small>
                 <p>${FindIt.escapeHTML(claim.claimantName)} · Student ID ${FindIt.escapeHTML(claim.studentId)}</p>
                 <small>Request ${FindIt.escapeHTML(claim.id.slice(0, 8))} · ${FindIt.formatDateTime(claim.createdAt)}</small>
                 ${claim.rejectionReason ? `<p>${FindIt.escapeHTML(claim.rejectionReason)}</p>` : ""}
@@ -306,7 +309,6 @@ function openReasonDialog(title, prompt) {
     document.getElementById("authorityReasonText").value = "";
     document.getElementById("authorityReasonError").hidden = true;
     modal.hidden = false;
-    modal.style.display = "flex";
     document.getElementById("authorityReasonText").focus();
     return new Promise(resolve => { reasonDialogResolver = resolve; });
 }
@@ -329,7 +331,6 @@ function closeReasonDialog(value) {
     const modal = document.getElementById("authorityReasonModal");
     if (modal) {
         modal.hidden = true;
-        modal.style.display = "none";
     }
     if (reasonDialogResolver) {
         reasonDialogResolver(value);

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Announcements | FindIt</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tag-desk.css">
 </head>
 
 <body class="announcements-page">
@@ -20,15 +21,17 @@
         </div>
     </div>
 
-    <nav>
+    <button class="nav-toggle" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="Open navigation" data-menu-toggle>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav id="primaryNav" class="site-nav">
         <a href="index.html">Home</a>
         <a href="announcements.html" class="active">Announcements</a>
         <a href="profile.html" data-auth-link>My Reports</a>
     </nav>
 
     <div class="nav-actions">
-        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
-        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+        <a href="index.html#reportOptions" class="btn btn-primary">Report an item</a>
     </div>
 
 </header>
@@ -58,7 +61,7 @@
 
         <div id="announcementsList" class="announcements-grid"></div>
 
-        <div id="emptyAnnouncements" class="empty-state" style="display:none;">
+        <div id="emptyAnnouncements" class="empty-state" hidden>
             <h3>No announcements yet</h3>
             <p>Lost and found reports will automatically appear here.</p>
         </div>

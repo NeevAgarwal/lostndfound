@@ -296,9 +296,8 @@ const FindIt = (() => {
             container.replaceChildren();
             if (!items?.length) {
                 const empty = document.createElement("div");
-                empty.className = "empty-state";
-                empty.style.gridColumn = "1 / -1";
-                empty.innerHTML = '<div class="empty-icon">🔎</div><h3>No items found</h3><p>Try changing your search keywords or filters.</p>';
+                empty.className = "empty-state empty-state--wide";
+                empty.innerHTML = '<div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></div><h3>No matching items yet</h3><p>Try a different word or clear a filter. If you lost or found something, you can add it to the board.</p><div class="empty-actions"><a class="btn btn-primary" href="report-lost.html">Report a lost item</a><a class="btn btn-outline" href="report-found.html">Report a found item</a></div>';
                 container.appendChild(empty);
                 return;
             }
@@ -314,7 +313,9 @@ const FindIt = (() => {
                 } else {
                     const placeholder = document.createElement("div");
                     placeholder.className = "item-card-image placeholder-image";
-                    placeholder.textContent = item.type === "lost" ? "❓" : "📦";
+                    placeholder.setAttribute("role", "img");
+                    placeholder.setAttribute("aria-label", "No item photo");
+                    placeholder.innerHTML = '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10h25l8 8v28H12z"/><path d="M37 10v8h8M19 27h18M19 33h14"/><circle cx="20" cy="18" r="2.5"/></svg>';
                     card.appendChild(placeholder);
                 }
                 const content = document.createElement("div");
@@ -336,13 +337,19 @@ const FindIt = (() => {
                 content.appendChild(description);
                 const meta = document.createElement("div");
                 meta.className = "item-meta";
-                ["📂 " + item.category, "📍 " + item.location, "📅 " + this.formatDate(item.date)]
-                    .forEach(value => meta.appendChild(Object.assign(document.createElement("span"), { textContent: value })));
+                [["Category", item.category], ["Place", item.location], ["Date", this.formatDate(item.date)]]
+                    .forEach(([label, value]) => {
+                        const entry = document.createElement("span");
+                        const title = document.createElement("strong");
+                        title.textContent = label + " · ";
+                        entry.append(title, document.createTextNode(value || "Not specified"));
+                        meta.appendChild(entry);
+                    });
                 content.appendChild(meta);
                 const footer = document.createElement("div");
                 footer.className = "item-footer";
                 const ref = document.createElement("small");
-                ref.className = "item-id-label"; ref.textContent = item.id.slice(0, 8);
+                ref.className = "item-id-label"; ref.textContent = "LF-" + item.id.slice(0, 6).toUpperCase();
                 const link = document.createElement("a");
                 link.href = "item-details.html?id=" + encodeURIComponent(item.id);
                 link.className = "btn btn-primary btn-sm"; link.textContent = "View Details";
@@ -351,7 +358,7 @@ const FindIt = (() => {
             });
         },
         getCategories(items) {
-            const defaults = ["Accessories", "Bag", "Books", "Clothing", "Documents", "Electronics", "ID Card", "Keys", "Other", "Wallet"];
+            const defaults = ["Accessories", "Bag", "Books", "Clothing", "Documents", "Electronics", "ID Card", "Keys", "Other", "Pets", "Wallet"];
             return [...new Set(defaults.concat((items || []).map(item => item.category).filter(Boolean)))].sort((a, b) => a.localeCompare(b));
         },
         getLocations(items) {
@@ -422,6 +429,43 @@ const FindIt = (() => {
 })();
 
 window.FindIt = FindIt;
+
+document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.querySelector("[data-menu-toggle]");
+    if (!toggle) return;
+    const header = toggle.closest(".navbar");
+    const menu = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!header || !menu) return;
+
+    const closeMenu = (restoreFocus = false) => {
+        menu.classList.remove("is-open");
+        header.classList.remove("menu-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open navigation");
+        if (restoreFocus) toggle.focus();
+    };
+    toggle.addEventListener("click", () => {
+        const isOpen = toggle.getAttribute("aria-expanded") === "true";
+        if (isOpen) return closeMenu();
+        menu.classList.add("is-open");
+        header.classList.add("menu-open");
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Close navigation");
+        menu.querySelector("a, button")?.focus();
+    });
+    menu.addEventListener("click", event => {
+        if (event.target.closest("a")) closeMenu();
+    });
+    document.addEventListener("click", event => {
+        if (!header.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") closeMenu(true);
+    });
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 720) closeMenu();
+    });
+});
 
 document.addEventListener("DOMContentLoaded", async () => {
     const links = document.querySelectorAll("[data-auth-link]");

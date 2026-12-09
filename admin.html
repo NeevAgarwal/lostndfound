@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Portal | FindIt</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tag-desk.css">
 </head>
 
 <body>
@@ -16,7 +17,10 @@
         Find<span>It</span>
     </div>
 
-    <nav>
+    <button class="nav-toggle" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="Open navigation" data-menu-toggle>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav id="primaryNav" class="site-nav">
         <a href="index.html">Public Site</a>
         <button id="logoutButton" class="btn btn-secondary" type="button">
             Logout

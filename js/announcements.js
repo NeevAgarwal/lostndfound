@@ -12,7 +12,6 @@ async function renderAnnouncements() {
         const announcements = await FindIt.getAnnouncements();
         count.textContent = `${announcements.length} announcement${announcements.length === 1 ? "" : "s"}`;
         emptyState.hidden = announcements.length > 0;
-        emptyState.style.display = announcements.length > 0 ? "none" : "block";
         container.replaceChildren();
 
         announcements.forEach(announcement => {
@@ -67,6 +66,9 @@ function renderItemAnnouncement(card, announcement) {
     body.className = "announcement-item-body";
     const heading = document.createElement("h3");
     heading.textContent = item.name;
+    const tagNumber = document.createElement("small");
+    tagNumber.className = "tag-number";
+    tagNumber.textContent = `LF-${item.id.slice(0, 6).toUpperCase()}`;
     const message = document.createElement("p");
     message.className = "announcement-message";
     message.textContent = announcement.message;
@@ -85,7 +87,7 @@ function renderItemAnnouncement(card, announcement) {
         meta.appendChild(entry);
     });
 
-    body.append(heading, message, meta);
+    body.append(heading, tagNumber, message, meta);
     const content = document.createElement("div");
     content.className = "announcement-item-content";
     content.append(image, body);

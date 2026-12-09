@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FindIt - Campus Lost & Found</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tag-desk.css">
 </head>
 
 <body>
@@ -19,94 +20,87 @@
         </div>
     </div>
 
-    <nav>
+    <button class="nav-toggle" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="Open navigation" data-menu-toggle>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav id="primaryNav" class="site-nav">
         <a href="index.html" class="active">Home</a>
         <a href="announcements.html">Announcements</a>
         <a href="profile.html" data-auth-link>My Reports</a>
     </nav>
 
     <div class="nav-actions">
-        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
-        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+        <a href="index.html#reportOptions" class="btn btn-primary">Report an item</a>
     </div>
 
 </header>
 
 <main>
 
-<section class="hero">
-
-    <div class="hero-decorations" aria-hidden="true">
-        <div class="hero-float-card hero-float-card--report">
-            <span class="hero-float-mark hero-float-mark--report">＋</span>
-            <div>
-                <span class="hero-float-kicker">REPORT FLOW</span>
-                <strong>College review</strong>
-                <small>Visible while reviewed</small>
-            </div>
-        </div>
-
-        <div class="hero-dialogue">
-            <span class="hero-dialogue-mark">“</span>
-            <p>Found something? Help it find its way home.</p>
-        </div>
-
-        <div class="hero-float-card hero-float-card--return">
-            <span class="hero-float-mark hero-float-mark--return">✓</span>
-            <div>
-                <span class="hero-float-kicker">RETURN REQUEST</span>
-                <strong>Evidence checked</strong>
-                <small>Handover reviewed by staff</small>
-            </div>
-        </div>
-    </div>
-
+<section class="hero" aria-labelledby="heroTitle">
     <div class="hero-content">
+        <div class="badge">FindIt · Campus lost property desk</div>
+        <h1 id="heroTitle">Lost something?<br><span>Let’s find it.<svg class="hero-underline" viewBox="0 0 280 15" aria-hidden="true"><path d="M4 10C62 3 148 4 274 9" fill="none"/></svg></span></h1>
+        <p>A thoughtful campus service for reporting, searching and returning belongings—with college staff guiding every handover.</p>
 
-        <div class="badge">
-            🔎 Campus Lost & Found
-        </div>
-
-        <h1>
-            Lost something?
-            <span>Let's find it.</span>
-        </h1>
-
-        <p>
-            Browse campus reports, submit a lost or found item, and track
-            authority-reviewed return requests with your student account.
-        </p>
-
-        <div class="search-box">
-            <span>🔍</span>
-            <input
-                type="text"
-                id="searchInput"
-                aria-label="Search lost and found reports"
-                placeholder="Search for wallet, phone, ID card..."
-            >
+        <div class="search-box" role="search">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></span>
+            <input type="search" id="searchInput" aria-label="Search items by name, place or details" placeholder="Try “wallet”, “library” or “blue bottle”">
             <button id="searchButton" type="button">Search</button>
         </div>
 
-        <div class="quick-search">
-            <span>Popular:</span>
+        <div class="quick-search" aria-label="Popular searches">
+            <span>Try:</span>
             <button type="button" data-search-term="Phone">Phone</button>
             <button type="button" data-search-term="Wallet">Wallet</button>
             <button type="button" data-search-term="ID Card">ID Card</button>
             <button type="button" data-search-term="Keys">Keys</button>
         </div>
 
+        <div class="hero-report-actions" id="reportOptions" aria-label="Start a report">
+            <a class="btn btn-primary" href="report-lost.html">I lost something</a>
+            <a class="btn btn-outline" href="report-found.html">I found something</a>
+        </div>
+
+        <div class="hero-stats" id="heroStats" aria-label="Campus lost and found activity">
+            <div class="hero-stat"><strong data-count-target="reunited">0</strong><span>items reunited</span></div>
+            <div class="hero-stat"><strong data-count-target="active">0</strong><span>active listings</span></div>
+            <div class="hero-stat"><strong data-count-target="average">—</strong><span>average time to reunite</span><small id="averageTimeNote">Based on completed handovers</small></div>
+        </div>
     </div>
 
+    <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 500 470" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M72 102c42-57 132-71 209-44" stroke="#D3CBBB" stroke-width="2" stroke-dasharray="4 9"/>
+            <path d="M380 340c-47 55-136 67-207 36" stroke="#D3CBBB" stroke-width="2" stroke-dasharray="4 9"/>
+            <g transform="rotate(-9 240 222)">
+                <path d="M107 91h210l73 73v216H107V91Z" fill="#FFFDF8" stroke="#D3CBBB" stroke-width="2"/>
+                <path d="M317 91v73h73" fill="#F4ECDD" stroke="#D3CBBB" stroke-width="2"/>
+                <circle cx="149" cy="132" r="9" fill="#FAF6EE" stroke="#D3CBBB" stroke-width="3"/>
+                <path d="M170 132h105" stroke="#D3CBBB" stroke-width="2" stroke-dasharray="4 6"/>
+                <rect x="145" y="188" width="130" height="34" rx="4" fill="#FCE8E6" stroke="#D9534F" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="160" y="211" fill="#A13735" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="2">LOST</text>
+                <path d="M145 253h187M145 276h155M145 318h187M145 341h123" stroke="#D3CBBB" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="355" cy="254" r="35" fill="#FFF0D7"/>
+                <path d="M345 254h20m-10-10v20" stroke="#965C08" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(321 288) rotate(11)">
+                <path d="M0 20a16 16 0 1 1 32 0v60H0V20Z" fill="#F2A33A" stroke="#14213D" stroke-width="2"/>
+                <circle cx="16" cy="20" r="5" fill="#FAF6EE"/>
+                <path d="M9 80v38m14-38v26" stroke="#14213D" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <circle cx="405" cy="111" r="5" fill="#F2A33A"/><circle cx="84" cy="335" r="4" fill="#2E7D5B"/>
+        </svg>
+    </div>
 </section>
 
 <section class="search-section">
 
     <div class="section-header">
         <div>
-            <span class="section-label">DISCOVER</span>
-            <h2>Recently Reported Items</h2>
-            <p>Browse lost and found items around campus.</p>
+            <span class="section-label">THE CAMPUS BOARD</span>
+            <h2>Recently reported</h2>
+            <p>Each listing is a small clue. Search by item, place, or what you remember.</p>
         </div>
 
         <div class="result-count" id="resultCount">
@@ -114,48 +108,26 @@
         </div>
     </div>
 
-    <div class="filters">
-
-        <select id="typeFilter">
-            <option value="all">All Types</option>
-            <option value="lost">Lost</option>
-            <option value="found">Found</option>
-        </select>
-
-        <select id="categoryFilter">
-            <option value="all">All Categories</option>
-        </select>
-
-        <select id="locationFilter">
-            <option value="all">All Locations</option>
-        </select>
-
-        <select id="statusFilter">
-            <option value="all">All Statuses</option>
-            <option value="under_review">Under Review</option>
-            <option value="verified">Verified</option>
-            <option value="returned">Returned</option>
-            <option value="resolved">Resolved</option>
-        </select>
-
-        <select id="sortFilter" aria-label="Sort reports">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-        </select>
-
-        <input
-            type="date"
-            id="dateFilter"
-            aria-label="Filter by date"
-        >
-
-        <button id="clearFiltersButton" class="clear-filter" type="button">
-            Clear Filters
-        </button>
-
+    <div class="filters" aria-label="Filter campus listings">
+        <div class="filter-field"><label for="typeFilter">Report type</label><select id="typeFilter"><option value="all">All types</option><option value="lost">Lost</option><option value="found">Found</option></select></div>
+        <div class="filter-field"><label for="categoryFilter">Category</label><select id="categoryFilter"><option value="all">All categories</option></select></div>
+        <div class="filter-field"><label for="locationFilter">Place</label><select id="locationFilter"><option value="all">All places</option></select></div>
+        <div class="filter-field"><label for="statusFilter">Status</label><select id="statusFilter"><option value="all">All statuses</option><option value="under_review">Under Review</option><option value="verified">Verified</option><option value="returned">Returned</option><option value="resolved">Resolved</option></select></div>
+        <div class="date-range" aria-label="Filter by report date">
+            <div class="filter-field"><label for="dateFromFilter">From</label><input type="date" id="dateFromFilter"></div>
+            <div class="filter-field"><label for="dateToFilter">To</label><input type="date" id="dateToFilter"></div>
+        </div>
+        <div class="filter-field"><label for="sortFilter">Sort by</label><select id="sortFilter"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="updated">Recently updated</option></select></div>
+        <div class="filter-actions">
+            <div class="view-toggle" role="group" aria-label="Listing layout">
+                <button type="button" data-view="grid" aria-label="Grid view" aria-pressed="true"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 2h7v7H2zm9 0h7v7h-7zM2 11h7v7H2zm9 0h7v7h-7z"/></svg></button>
+                <button type="button" data-view="list" aria-label="List view" aria-pressed="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 3h3v3H2zm5 0h11v3H7zM2 9h3v3H2zm5 0h11v3H7zM2 15h3v3H2zm5 0h11v3H7z"/></svg></button>
+            </div>
+            <button id="clearFiltersButton" class="clear-filter" type="button">Clear filters</button>
+        </div>
     </div>
 
-    <div id="itemsGrid" class="items-grid"></div>
+    <div id="itemsGrid" class="items-grid" aria-live="polite" aria-busy="true"></div>
 
 </section>
 
@@ -164,16 +136,14 @@
     <div class="image-search-card">
 
         <div class="image-search-content">
-            <span class="section-label">FILENAME SEARCH</span>
-            <h2>Search with filename words</h2>
+            <span class="section-label">A QUICK SHORTCUT</span>
+            <h2>Search from a photo name</h2>
             <p>
                 Search matches words in the image filename to item names
                 and details. It does not analyze the photo itself.
             </p>
 
-            <label for="imageSearchInput" class="upload-button">
-                📷 Upload Item Image
-            </label>
+            <label for="imageSearchInput" class="upload-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg> Choose a photo</label>
 
             <input
                 type="file"
@@ -185,8 +155,8 @@
 
         <div id="imageSearchPreview" class="image-search-preview">
             <div>
-                <span>📷</span>
-                <p>Upload an image to search</p>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                <p>Choose a photo to match its filename to a listing</p>
             </div>
         </div>
 
@@ -198,38 +168,35 @@
 
     <div class="section-header centered">
         <span class="section-label">HOW IT WORKS</span>
-        <h2>Find it in three simple steps</h2>
+        <h2>Good things find their way back</h2>
     </div>
 
     <div class="steps">
 
         <div class="step-card">
             <div class="step-number">01</div>
-            <div class="step-icon">📝</div>
+            <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div>
             <h3>Report</h3>
             <p>
-                Report an item you lost or found with details and a photo.
-                It appears in the public list right away while a college authority reviews it.
+                Share the item, date and place. A college authority reviews every new report.
             </p>
         </div>
 
         <div class="step-card">
             <div class="step-number">02</div>
-            <div class="step-icon">🔎</div>
-            <h3>Request Return</h3>
+            <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></div>
+            <h3>Find a clue</h3>
             <p>
-                Locate a found item and submit a return request with ownership
-                details. A college authority reviews the evidence.
+                Compare the details, then send a private return request to the college team.
             </p>
         </div>
 
         <div class="step-card">
             <div class="step-number">03</div>
-            <div class="step-icon">🛡️</div>
-            <h3>Review the Request</h3>
+            <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></div>
+            <h3>Reunite, in person</h3>
             <p>
-                College authorities review each request and record the
-                decision before an item is marked as returned.
+                Staff verify identity and ownership, then arrange the handover through the college office.
             </p>
         </div>
 
@@ -245,8 +212,7 @@
         <div>
             <h2>Find<span>It</span></h2>
             <p>
-                Student profiles and return-request evidence are protected by database
-                rules and reviewed by college authorities.
+                A calm, private way for campus belongings to find their owners. Return requests are handled by college staff.
             </p>
         </div>
 
@@ -255,8 +221,7 @@
             <a href="index.html">Search Items</a>
             <a href="announcements.html">Announcements</a>
             <a href="profile.html" data-auth-link>My Reports</a>
-            <a href="report-lost.html">Report Lost</a>
-            <a href="report-found.html">Report Found</a>
+            <a href="index.html#reportOptions">Report an item</a>
         </div>
 
         <div>

@@ -13,6 +13,21 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
             closeClaimModal();
+            return;
+        }
+        const modal = document.getElementById("claimModal");
+        if (event.key !== "Tab" || !modal || modal.hidden) return;
+        const focusable = [...modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+            .filter(element => element.getClientRects().length);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
         }
     });
 });
@@ -59,7 +74,7 @@ async function renderItemDetails() {
     const imageSource = FindIt.getSafeImageSource(item.image);
     const image = imageSource
         ? `<img src="${imageSource}" alt="${FindIt.escapeHTML(item.name)}" class="item-detail-image">`
-        : `<div class="item-detail-image placeholder-image" role="img" aria-label="No item photo">${item.type === "lost" ? "❓" : "📦"}</div>`;
+        : `<div class="item-detail-image placeholder-image" role="img" aria-label="No item photo"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10h25l8 8v28H12z"/><path d="M37 10v8h8M19 27h18M19 33h14"/><circle cx="20" cy="18" r="2.5"/></svg></div>`;
 
     container.innerHTML = `
         <section class="item-detail">
@@ -75,7 +90,7 @@ async function renderItemDetails() {
                     <div><strong>Category</strong><span>${FindIt.escapeHTML(item.category)}</span></div>
                     <div><strong>Location</strong><span>${FindIt.escapeHTML(item.location)}</span></div>
                     <div><strong>Date</strong><span>${FindIt.escapeHTML(FindIt.formatDate(item.date))}</span></div>
-                    <div><strong>Report ID</strong><span>${FindIt.escapeHTML(item.id)}</span></div>
+                    <div><strong>Tag number</strong><span class="tag-number">LF-${FindIt.escapeHTML(item.id.slice(0, 6).toUpperCase())}</span></div>
                 </div>
                 <div class="item-action">${action}</div>
                 <div class="privacy-notice">
@@ -104,16 +119,12 @@ function openClaimModal(itemId) {
     itemInput.value = itemId;
     window.claimReturnFocus = document.activeElement;
     modal.hidden = false;
-    modal.style.display = "flex";
     document.getElementById("ownershipProof")?.focus();
 }
 
 function closeClaimModal() {
     const modal = document.getElementById("claimModal");
-    if (modal) {
-        modal.hidden = true;
-        modal.style.display = "none";
-    }
+    if (modal) modal.hidden = true;
     window.claimReturnFocus?.focus?.();
 }
 
@@ -138,7 +149,6 @@ async function submitClaim(event) {
         message.className = "form-message success";
         message.textContent = `Request ${claim.id} submitted. A college authority will review the ownership evidence.`;
         message.hidden = false;
-        message.style.display = "block";
         form.reset();
         window.setTimeout(() => {
             closeClaimModal();
@@ -148,7 +158,6 @@ async function submitClaim(event) {
         message.className = "form-message error";
         message.textContent = error.message;
         message.hidden = false;
-        message.style.display = "block";
     } finally {
         submitButton.disabled = false;
     }

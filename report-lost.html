@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Report Lost Item | FindIt</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tag-desk.css">
 </head>
 
 <body class="report-page">
@@ -20,15 +21,17 @@
         </div>
     </div>
 
-    <nav>
+    <button class="nav-toggle" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="Open navigation" data-menu-toggle>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav id="primaryNav" class="site-nav">
         <a href="index.html">Home</a>
         <a href="announcements.html">Announcements</a>
         <a href="profile.html" data-auth-link>My Reports</a>
     </nav>
 
     <div class="nav-actions">
-        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
-        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+        <a href="index.html#reportOptions" class="btn btn-primary">Report an item</a>
     </div>
 
 </header>
@@ -46,49 +49,42 @@
             </p>
         </div>
 
-        <form id="reportForm" class="report-form" autocomplete="off">
-
+        <form id="reportForm" class="report-form report-wizard" autocomplete="off" novalidate>
             <input type="hidden" name="type" value="lost">
+            <div class="wizard-progress" aria-label="Report steps">
+                <div class="wizard-progress-track" role="progressbar" aria-label="Report progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><span data-progress-bar></span></div>
+                <ol><li aria-current="step" data-progress-step="0"><span>01</span> Item</li><li data-progress-step="1"><span>02</span> Details</li><li data-progress-step="2"><span>03</span> Review</li></ol>
+            </div>
+            <div id="reportMessage" class="form-message" hidden role="status" aria-live="polite"></div>
 
-            <label for="itemName">Item Name *</label>
-            <input type="text" id="itemName" name="name" maxlength="120" autocomplete="off" placeholder="Example: Blue Backpack" required>
+            <section class="wizard-step is-active" data-wizard-step="0" aria-labelledby="stepTitleOne">
+                <div class="wizard-heading"><span class="section-label">STEP 1 OF 3</span><h2 id="stepTitleOne" tabindex="-1">What are we looking for?</h2><p>Start with the item type and a clear category.</p></div>
+                <div class="wizard-fields">
+                    <div class="form-field"><label for="itemCategory">Category <span aria-hidden="true">*</span></label><select id="itemCategory" name="category" required><option value="">Choose a category</option><option>Electronics</option><option>Documents</option><option>Wallet</option><option>Keys</option><option>Bag</option><option>Clothing</option><option>Books</option><option>Accessories</option><option>ID Card</option><option>Pets</option><option>Other</option></select></div>
+                </div>
+                <div class="wizard-actions"><span class="wizard-hint">Your report will be reviewed by college staff.</span><button type="button" class="btn btn-primary" data-step-next>Continue</button></div>
+            </section>
 
-            <label for="itemCategory">Category *</label>
-            <select id="itemCategory" name="category" required>
-                <option value="">Select category</option>
-                <option>Electronics</option>
-                <option>Documents</option>
-                <option>Wallet</option>
-                <option>Keys</option>
-                <option>Bag</option>
-                <option>Clothing</option>
-                <option>Books</option>
-                <option>Accessories</option>
-                <option>ID Card</option>
-                <option>Other</option>
-            </select>
+            <section class="wizard-step" data-wizard-step="1" aria-labelledby="stepTitleTwo" hidden>
+                <div class="wizard-heading"><span class="section-label">STEP 2 OF 3</span><h2 id="stepTitleTwo" tabindex="-1">Add the useful details</h2><p>A colour, mark, or likely place can make all the difference.</p></div>
+                <div class="wizard-fields">
+                    <div class="form-field"><label for="itemName">Item name <span aria-hidden="true">*</span></label><input type="text" id="itemName" name="name" maxlength="120" autocomplete="off" placeholder="Example: Blue backpack" required><small class="field-counter" data-count-for="itemName">0 / 120</small></div>
+                    <div class="form-field"><label for="itemDescription">Description</label><textarea id="itemDescription" name="description" maxlength="2000" autocomplete="off" placeholder="Colour, brand and identifying marks. Keep private details out of the public description."></textarea><small class="field-counter" data-count-for="itemDescription">0 / 2000</small></div>
+                    <div class="form-field"><label for="itemLocation">Last seen location <span aria-hidden="true">*</span></label><input type="text" id="itemLocation" name="location" maxlength="160" autocomplete="off" placeholder="Example: Library, Block B" required></div>
+                    <div class="form-field"><label for="itemDate">Date <span aria-hidden="true">*</span></label><input type="date" id="itemDate" name="date" autocomplete="off" required></div>
+                </div>
+                <div class="wizard-actions"><button type="button" class="btn btn-outline" data-step-back>Back</button><button type="button" class="btn btn-primary" data-step-next>Continue</button></div>
+            </section>
 
-            <label for="itemDescription">Description</label>
-            <textarea id="itemDescription" name="description" maxlength="2000" autocomplete="off" placeholder="Describe colour, brand and identifying marks. Do not include personal contact details or private account information."></textarea>
-
-            <label for="itemLocation">Last Seen Location *</label>
-            <input type="text" id="itemLocation" name="location" maxlength="160" autocomplete="off" placeholder="Example: Library, Block B" required>
-
-            <label for="itemDate">Date *</label>
-            <input type="date" id="itemDate" name="date" autocomplete="off" required>
-
-            <label for="itemImage">Item Image</label>
-            <input type="file" id="itemImage" accept="image/jpeg,image/png,image/webp" aria-describedby="imageHelp">
-            <small id="imageHelp" class="field-help">JPEG, PNG or WebP. Maximum 10 MB before compression.</small>
-
-            <img id="imagePreview" class="image-preview" style="display:none;" alt="Image preview">
-
-            <div id="reportMessage" class="form-message" style="display:none;" role="status" aria-live="polite"></div>
-
-            <button type="submit" class="btn btn-primary">
-                Submit Lost Report
-            </button>
-
+            <section class="wizard-step" data-wizard-step="2" aria-labelledby="stepTitleThree" hidden>
+                <div class="wizard-heading"><span class="section-label">STEP 3 OF 3</span><h2 id="stepTitleThree" tabindex="-1">Add a photo and check your report</h2><p>Photos help, but they are optional. Do not include faces, student IDs or contact details.</p></div>
+                <label for="itemImage" class="file-dropzone" data-drop-zone><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><strong>Drop a photo here or browse</strong><span id="imageHelp">JPEG, PNG or WebP · up to 10 MB before compression</span><input type="file" id="itemImage" accept="image/jpeg,image/png,image/webp" aria-describedby="imageHelp"></label>
+                <img id="imagePreview" class="image-preview" hidden alt="Preview of the selected item photo">
+                <div class="report-review-card"><span class="tag-number" data-review-tag>TAG NUMBER · CREATED AFTER SUBMISSION</span><h3 data-review-name>Your item name</h3><div class="review-meta"><span data-review-category>Category</span><span data-review-location>Location</span><span data-review-date>Date</span></div><p data-review-description>Your description will appear here.</p></div>
+                <div class="privacy-note"><strong>Handled through the college</strong><p>Your name and student details stay private. Anyone claiming an item will be verified by college staff.</p></div>
+                <div class="wizard-actions"><button type="button" class="btn btn-outline" data-step-back>Back</button><button type="submit" class="btn btn-primary">Submit lost report</button></div>
+            </section>
+            <section id="reportSuccess" class="report-success" hidden role="status" aria-live="polite"><div class="success-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div><span class="section-label">REPORT SUBMITTED</span><h2>Your report is on the board.</h2><p>Your tag number is <strong data-success-tag></strong>. College staff will review it, and you can follow updates in My Reports.</p><div class="wizard-actions"><a class="btn btn-primary" href="profile.html">Track my report</a><a class="btn btn-outline" href="index.html">Back to the board</a></div></section>
         </form>
 
     </section>
