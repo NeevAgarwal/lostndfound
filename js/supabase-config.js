@@ -2,8 +2,8 @@
 
 // Set these values from the Supabase Dashboard Connect dialog or Settings > API Keys.
 // The publishable/anon key is intended for browser use; never put a secret/service-role key here.
-const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const SUPABASE_URL = "https://bcdegnlfhhsycgktlpkq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_B8XOboiLgWa-pLqsVuXGhw_uJRe5wsM";
 window.FINDIT_SUPABASE_URL = SUPABASE_URL;
 
 if (!window.supabase?.createClient) {
