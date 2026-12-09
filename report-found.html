@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Found Item | FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="report-page">
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">F</div>
+        <div>
+            <h2>Find<span>It</span></h2>
+            <small>Campus Lost & Found</small>
+        </div>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="announcements.html">Announcements</a>
+        <a href="profile.html" data-auth-link>My Reports</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+    </div>
+
+</header>
+
+<main class="container">
+
+    <section class="form-page">
+
+        <div class="page-header">
+            <span class="section-label">STUDENT SERVICES</span>
+            <h1>Report a Found Item</h1>
+            <p>
+                Sign in with an approved student account to submit a report.
+                Your report appears right away with an under-review label while a college authority reviews it.
+            </p>
+        </div>
+
+        <form id="reportForm" class="report-form">
+
+            <input type="hidden" name="type" value="found">
+
+            <label for="itemName">Item Name *</label>
+            <input type="text" id="itemName" name="name" maxlength="120" placeholder="Example: Black Wallet" required>
+
+            <label for="itemCategory">Category *</label>
+            <select id="itemCategory" name="category" required>
+                <option value="">Select category</option>
+                <option>Electronics</option>
+                <option>Documents</option>
+                <option>Wallet</option>
+                <option>Keys</option>
+                <option>Bag</option>
+                <option>Clothing</option>
+                <option>Books</option>
+                <option>Accessories</option>
+                <option>ID Card</option>
+                <option>Other</option>
+            </select>
+
+            <label for="itemDescription">Description *</label>
+            <textarea id="itemDescription" name="description" maxlength="2000" placeholder="Describe the item without revealing sensitive personal details inside it." required></textarea>
+
+            <label for="itemLocation">Where did you find it? *</label>
+            <input type="text" id="itemLocation" name="location" maxlength="160" placeholder="Example: Library, Block B" required>
+
+            <label for="itemDate">Date *</label>
+            <input type="date" id="itemDate" name="date" required>
+
+            <label for="itemImage">Item Image</label>
+            <input type="file" id="itemImage" accept="image/jpeg,image/png,image/webp" aria-describedby="imageHelp">
+            <small id="imageHelp" class="field-help">JPEG, PNG or WebP. Maximum 10 MB before compression.</small>
+
+            <img id="imagePreview" class="image-preview" style="display:none;" alt="Image preview">
+
+            <div id="reportMessage" class="form-message" style="display:none;" role="status" aria-live="polite"></div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit Found Report
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/report.js"></script>
+
+</body>
+
+</html>

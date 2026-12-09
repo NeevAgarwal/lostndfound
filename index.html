@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt - Campus Lost & Found</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">F</div>
+        <div>
+            <h2>Find<span>It</span></h2>
+            <small>Campus Lost & Found</small>
+        </div>
+    </div>
+
+    <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="announcements.html">Announcements</a>
+        <a href="profile.html" data-auth-link>My Reports</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+    </div>
+
+</header>
+
+<main>
+
+<section class="hero">
+
+    <div class="hero-decorations" aria-hidden="true">
+        <div class="hero-float-card hero-float-card--report">
+            <span class="hero-float-mark hero-float-mark--report">＋</span>
+            <div>
+                <span class="hero-float-kicker">REPORT FLOW</span>
+                <strong>College review</strong>
+                <small>Visible while reviewed</small>
+            </div>
+        </div>
+
+        <div class="hero-dialogue">
+            <span class="hero-dialogue-mark">“</span>
+            <p>Found something? Help it find its way home.</p>
+        </div>
+
+        <div class="hero-float-card hero-float-card--return">
+            <span class="hero-float-mark hero-float-mark--return">✓</span>
+            <div>
+                <span class="hero-float-kicker">RETURN REQUEST</span>
+                <strong>Evidence checked</strong>
+                <small>Handover reviewed by staff</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-content">
+
+        <div class="badge">
+            🔎 Campus Lost & Found
+        </div>
+
+        <h1>
+            Lost something?
+            <span>Let's find it.</span>
+        </h1>
+
+        <p>
+            Browse campus reports, submit a lost or found item, and track
+            authority-reviewed return requests with your student account.
+        </p>
+
+        <div class="search-box">
+            <span>🔍</span>
+            <input
+                type="text"
+                id="searchInput"
+                aria-label="Search lost and found reports"
+                placeholder="Search for wallet, phone, ID card..."
+            >
+            <button id="searchButton" type="button">Search</button>
+        </div>
+
+        <div class="quick-search">
+            <span>Popular:</span>
+            <button type="button" data-search-term="Phone">Phone</button>
+            <button type="button" data-search-term="Wallet">Wallet</button>
+            <button type="button" data-search-term="ID Card">ID Card</button>
+            <button type="button" data-search-term="Keys">Keys</button>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="search-section">
+
+    <div class="section-header">
+        <div>
+            <span class="section-label">DISCOVER</span>
+            <h2>Recently Reported Items</h2>
+            <p>Browse lost and found items around campus.</p>
+        </div>
+
+        <div class="result-count" id="resultCount">
+            0 items
+        </div>
+    </div>
+
+    <div class="filters">
+
+        <select id="typeFilter">
+            <option value="all">All Types</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+        </select>
+
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+        </select>
+
+        <select id="locationFilter">
+            <option value="all">All Locations</option>
+        </select>
+
+        <select id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="under_review">Under Review</option>
+            <option value="verified">Verified</option>
+            <option value="returned">Returned</option>
+            <option value="resolved">Resolved</option>
+        </select>
+
+        <select id="sortFilter" aria-label="Sort reports">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+        </select>
+
+        <input
+            type="date"
+            id="dateFilter"
+            aria-label="Filter by date"
+        >
+
+        <button id="clearFiltersButton" class="clear-filter" type="button">
+            Clear Filters
+        </button>
+
+    </div>
+
+    <div id="itemsGrid" class="items-grid"></div>
+
+</section>
+
+<section class="image-search-section">
+
+    <div class="image-search-card">
+
+        <div class="image-search-content">
+            <span class="section-label">FILENAME SEARCH</span>
+            <h2>Search with filename words</h2>
+            <p>
+                Search matches words in the image filename to item names
+                and details. It does not analyze the photo itself.
+            </p>
+
+            <label for="imageSearchInput" class="upload-button">
+                📷 Upload Item Image
+            </label>
+
+            <input
+                type="file"
+                id="imageSearchInput"
+                accept="image/*"
+                hidden
+            >
+        </div>
+
+        <div id="imageSearchPreview" class="image-search-preview">
+            <div>
+                <span>📷</span>
+                <p>Upload an image to search</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="how-section">
+
+    <div class="section-header centered">
+        <span class="section-label">HOW IT WORKS</span>
+        <h2>Find it in three simple steps</h2>
+    </div>
+
+    <div class="steps">
+
+        <div class="step-card">
+            <div class="step-number">01</div>
+            <div class="step-icon">📝</div>
+            <h3>Report</h3>
+            <p>
+                Report an item you lost or found with details and a photo.
+                It appears in the public list right away while a college authority reviews it.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">02</div>
+            <div class="step-icon">🔎</div>
+            <h3>Request Return</h3>
+            <p>
+                Locate a found item and submit a return request with ownership
+                details. A college authority reviews the evidence.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">03</div>
+            <div class="step-icon">🛡️</div>
+            <h3>Review the Request</h3>
+            <p>
+                College authorities review each request and record the
+                decision before an item is marked as returned.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+
+    <div class="footer-content">
+        <div>
+            <h2>Find<span>It</span></h2>
+            <p>
+                Student accounts and approval decisions are protected by database
+                rules and reviewed by college authorities.
+            </p>
+        </div>
+
+        <div>
+            <h4>Quick Links</h4>
+            <a href="index.html">Search Items</a>
+            <a href="announcements.html">Announcements</a>
+            <a href="profile.html" data-auth-link>My Reports</a>
+            <a href="report-lost.html">Report Lost</a>
+            <a href="report-found.html">Report Found</a>
+        </div>
+
+        <div>
+            <h4>Administration</h4>
+            <a href="admin-login.html">Sign In / Register</a>
+            <p>Authority-reviewed reports and returns</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© FindIt Campus Lost &amp; Found</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/search.js"></script>
+
+</body>
+</html>

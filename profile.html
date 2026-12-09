@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reports - FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">F</div>
+        <div>
+            <h2>Find<span>It</span></h2>
+            <small>Campus Lost & Found</small>
+        </div>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="announcements.html">Announcements</a>
+        <a href="profile.html" class="active" data-auth-link>My Reports</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+    </div>
+
+</header>
+
+<main class="profile-page">
+
+    <section class="dashboard-hero">
+
+        <div>
+            <span class="section-label">MY ACTIVITY</span>
+            <h1>My Reports & Claims</h1>
+            <p id="dashboardGreeting">Loading your account…</p>
+        </div>
+
+    </section>
+
+    <section class="profile-section">
+        <div class="section-header">
+            <div>
+                <h2>My Submitted Reports</h2>
+                <p>Lost and found items reported under your Student ID.</p>
+            </div>
+        </div>
+        <div id="myReports" class="items-grid"></div>
+    </section>
+
+    <section class="profile-section">
+        <div class="section-header">
+            <div>
+                <h2>My Return / Claim Requests</h2>
+                <p>Authority verification progress for items you claimed.</p>
+            </div>
+        </div>
+        <div id="myClaims" class="claims-list"></div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+
+</body>
+
+</html>

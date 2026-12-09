@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Details | FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">F</div>
+        <div>
+            <h2>Find<span>It</span></h2>
+            <small>Campus Lost & Found</small>
+        </div>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="announcements.html">Announcements</a>
+        <a href="profile.html" data-auth-link>My Reports</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+    </div>
+
+</header>
+
+<main class="container">
+    <div id="itemDetails">Loading item...</div>
+</main>
+
+<div id="claimModal" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle" hidden>
+    <div class="modal-content">
+
+        <button id="closeClaimModalButton" class="modal-close" type="button" aria-label="Close">×</button>
+
+        <h2 id="claimModalTitle">Request Return</h2>
+        <p>
+            Only signed-in students can submit a request. The college authority
+            reviews the ownership evidence before approving a handover.
+        </p>
+
+        <form id="claimForm">
+            <input type="hidden" id="claimItemId">
+
+            <label for="ownershipProof">How can you prove ownership? *</label>
+            <textarea
+                id="ownershipProof"
+                required
+                placeholder="Describe identifying details, serial numbers, marks, contents, etc."
+            ></textarea>
+
+            <label for="additionalProof">Additional Information</label>
+            <textarea
+                id="additionalProof"
+                placeholder="Any extra details to help the college authority verify ownership."
+            ></textarea>
+
+            <div id="claimMessage" class="form-message" style="display:none;" role="status" aria-live="polite"></div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit Verification Request
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/app.js"></script>
+
+<script src="js/item-details.js"></script>
+
+</body>
+
+</html>

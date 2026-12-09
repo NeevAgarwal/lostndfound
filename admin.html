@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        Find<span>It</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Public Site</a>
+        <button id="logoutButton" class="btn btn-secondary" type="button">
+            Logout
+        </button>
+    </nav>
+
+</header>
+
+<main class="container">
+
+    <section class="page-header">
+        <h1>College Authority Portal</h1>
+        <p>
+            Review student accounts, approve lost and found reports, and
+            verify return requests before items are handed over.
+        </p>
+    </section>
+
+    <div id="adminMessage" class="form-message" hidden role="status" aria-live="polite"></div>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Items</span>
+            <strong id="adminTotalItems">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Lost</span>
+            <strong id="adminLostItems">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Found</span>
+            <strong id="adminFoundItems">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Returned</span>
+            <strong id="adminReturnedItems">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Resolved</span>
+            <strong id="adminResolvedItems">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Pending Verification</span>
+            <strong id="adminPendingClaims">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Reports Under Review</span>
+            <strong id="adminUnderReview">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Rejected Requests</span>
+            <strong id="adminRejectedClaims">0</strong>
+        </div>
+
+    </section>
+
+    <section class="admin-section">
+        <h2>Student Accounts Awaiting Approval</h2>
+        <div id="pendingUsers" class="admin-list"></div>
+    </section>
+
+    <section class="admin-section">
+        <h2>Reports Under Review</h2>
+        <div id="pendingReports" class="admin-list"></div>
+    </section>
+
+    <section class="admin-section">
+
+        <div class="section-title">
+            <div>
+                <h2>Return Approval Queue</h2>
+                <p>Match the claimant's college ID and ownership evidence to the item. Complete the handover before approving; approval marks the listing as returned.</p>
+            </div>
+        </div>
+
+        <div id="pendingClaims" class="admin-list"></div>
+
+    </section>
+
+    <section class="admin-section">
+        <div class="section-title">
+            <div>
+                <h2>All Reported Items</h2>
+                <p>Search reports, inspect moderation state, resolve lost reports, or remove inappropriate entries.</p>
+            </div>
+        </div>
+        <div class="admin-filter-row">
+            <label class="sr-only" for="adminItemSearch">Search item reports</label>
+            <input id="adminItemSearch" type="search" placeholder="Search item, location, or student ID">
+            <label class="sr-only" for="adminItemType">Filter report type</label>
+            <select id="adminItemType">
+                <option value="all">All types</option><option value="lost">Lost</option><option value="found">Found</option>
+            </select>
+            <label class="sr-only" for="adminItemReview">Filter review status</label>
+            <select id="adminItemReview">
+                <option value="all">All review states</option><option value="pending">Under review</option>
+                <option value="approved">Approved</option><option value="rejected">Removed / rejected</option>
+            </select>
+        </div>
+        <div id="adminItems" class="admin-table-wrapper"></div>
+    </section>
+
+    <section class="admin-section">
+        <h2>Recent Return Decisions</h2>
+        <div id="claimHistory" class="admin-list"></div>
+    </section>
+
+    <section class="admin-section">
+
+        <h2>Publish Official Announcement</h2>
+
+        <form id="announcementForm">
+
+            <label for="announcementTitle">Title</label>
+            <input type="text" id="announcementTitle" maxlength="160" required>
+
+            <label for="announcementMessage">Message</label>
+            <textarea id="announcementMessage" maxlength="4000" required></textarea>
+
+            <label for="announcementCategory">Category</label>
+            <select id="announcementCategory">
+                <option value="General">General</option>
+                <option value="Important">Important</option>
+                <option value="Security">Security</option>
+                <option value="Lost Item">Lost Item</option>
+                <option value="Found Item">Found Item</option>
+            </select>
+
+            <label>Priority</label>
+            <select id="announcementPriority">
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                Publish Announcement
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="admin-section">
+        <h2>Published Announcements</h2>
+        <div id="adminAnnouncements" class="admin-list"></div>
+    </section>
+
+    <section class="admin-section">
+        <h2>Recent Authority Decisions</h2>
+        <div id="auditLog" class="admin-list"></div>
+    </section>
+
+</main>
+
+<div id="authorityReasonModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="authorityReasonTitle" hidden>
+    <div class="modal-content">
+        <button id="cancelReasonDialog" class="modal-close" type="button" aria-label="Cancel">×</button>
+        <h2 id="authorityReasonTitle">Authority note</h2>
+        <p id="authorityReasonPrompt">Enter a note for the audit record.</p>
+        <form id="authorityReasonForm">
+            <label for="authorityReasonText">Reason or resolution note</label>
+            <textarea id="authorityReasonText" minlength="5" maxlength="1000" required></textarea>
+            <div id="authorityReasonError" class="form-message error" hidden role="alert"></div>
+            <div class="admin-actions">
+                <button id="submitReasonDialog" class="btn btn-primary" type="submit">Continue</button>
+                <button id="cancelReasonDialogSecondary" class="btn btn-outline" type="button">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+
+</body>
+
+</html>

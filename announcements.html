@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements | FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="announcements-page">
+
+<header class="navbar">
+
+    <div class="logo">
+        <div class="logo-icon">F</div>
+        <div>
+            <h2>Find<span>It</span></h2>
+            <small>Campus Lost & Found</small>
+        </div>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="announcements.html" class="active">Announcements</a>
+        <a href="profile.html" data-auth-link>My Reports</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+    </div>
+
+</header>
+
+<main class="container">
+
+    <section class="page-header">
+        <span class="section-label">CAMPUS BULLETIN</span>
+        <h1>Announcements</h1>
+        <p>
+            Every submitted report appears here immediately with its current review status.
+        </p>
+    </section>
+
+    <section class="announcement-section">
+
+        <div class="section-title">
+            <div>
+                <h2>Lost & Found Reports</h2>
+                <p>Report details are public; student names, IDs, and return request evidence are not.</p>
+            </div>
+
+            <span id="announcementCount" class="announcement-count">
+            0 announcements
+            </span>
+        </div>
+
+        <div id="announcementsList" class="announcements-grid"></div>
+
+        <div id="emptyAnnouncements" class="empty-state" style="display:none;">
+            <h3>No announcements yet</h3>
+            <p>Lost and found reports will automatically appear here.</p>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/app.js"></script>
+
+<script src="js/announcements.js"></script>
+
+</body>
+
+</html>
