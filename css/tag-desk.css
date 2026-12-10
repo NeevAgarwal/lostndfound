@@ -615,6 +615,12 @@ img.item-card-image { object-fit: cover; transition: transform var(--duration-la
 .auth-card > .logo { font-family: var(--font-display); font-size: 1.8rem; }
 .auth-tabs { border-color: var(--line); background: var(--paper); }
 .auth-tabs button { min-height: 44px; }
+.auth-form-meta { display: flex; justify-content: flex-end; margin: -.25rem 0 .25rem; font-size: .9rem; }
+.auth-form-meta a { color: var(--ink-500); text-decoration-color: var(--line-strong); text-underline-offset: .2em; }
+.auth-form-meta a:hover { color: var(--amber-dark); }
+.auth-action-link { display: block; margin: 12px auto 0; border: 0; padding: 0; background: transparent; color: var(--ink-500); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; font: inherit; font-size: .9rem; }
+.auth-action-link:hover { color: var(--amber-dark); }
+.field-help { display: block; margin-top: -.35rem; color: var(--ink-500); font-size: .82rem; line-height: 1.5; }
 .dashboard-hero { border-color: var(--line); border-radius: var(--radius-panel); background: var(--paper-card); box-shadow: var(--shadow-tight), var(--shadow-soft); }
 .profile-section { padding: clamp(18px, 3vw, 30px); }
 .stat-card { border-top: 3px solid var(--amber); }
@@ -862,6 +868,8 @@ footer { margin-top: 30px; background: var(--footer-bg); color: var(--footer-fg)
     .status-badge.under_review, .status-badge.pending, .status-badge.claim_requested { color: var(--amber-ink); }
     .status-badge.verified, .status-badge.approved, .status-badge.found { color: var(--forest-ink); }
     .status-badge.rejected { color: var(--coral-ink); }
+    .form-message.success { border-color: rgb(105 181 140 / 48%); color: var(--forest-ink); }
+    .form-message.error { border-color: rgb(229 115 110 / 48%); color: var(--coral-ink); }
     .announcement-card, .admin-claim-card, .admin-announcement-card, .profile-section, .auth-card, .stat-card, .admin-section { background: var(--paper-card); }
     .admin-table th { color: var(--ink-900); }
     .privacy-notice { border-color: #59462a; background: var(--amber-soft); }

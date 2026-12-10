@@ -73,15 +73,30 @@ const FindIt = (() => {
                 await db().auth.signOut();
                 throw new Error("Your college account profile could not be loaded. Contact the site administrator.");
             }
+            if (profile.role !== "student" && profile.role !== "authority") {
+                await db().auth.signOut();
+                throw new Error("This account does not have access to FindIt.");
+            }
+            if (profile.role === "authority" && profile.approvalStatus !== "approved") {
+                await db().auth.signOut();
+                throw new Error("This authority account has not been enabled. Contact the project administrator.");
+            }
             return profile;
         },
         async login(email, password) {
-            const result = await db().auth.signInWithPassword({ email: String(email || "").trim(), password: String(password || "") });
+            const normalizedEmail = String(email || "").trim().toLowerCase();
+            const secret = String(password || "");
+            if (!normalizedEmail || !secret) throw new Error("Enter your email and password.");
+            const result = await db().auth.signInWithPassword({ email: normalizedEmail, password: secret });
             if (result.error) throw result.error;
             const profile = await getProfile(result.data.user.id);
             if (!profile) {
                 await db().auth.signOut();
                 throw new Error("This account has no FindIt profile. Contact the college administrator.");
+            }
+            if (profile.role !== "student" && profile.role !== "authority") {
+                await db().auth.signOut();
+                throw new Error("This account does not have access to FindIt.");
             }
             if (profile.role === "authority" && profile.approvalStatus !== "approved") {
                 await db().auth.signOut();
@@ -94,19 +109,65 @@ const FindIt = (() => {
             const studentId = String(form.studentId || "").trim();
             const email = String(form.email || "").trim().toLowerCase();
             const password = String(form.password || "");
-            if (fullName.length < 2 || studentId.length < 2 || !email || password.length < 12) {
-                throw new Error("Enter your full name, college student ID, valid email, and a password of at least twelve characters.");
+            if (fullName.length < 2 || fullName.length > 120 || studentId.length < 2 || studentId.length > 80
+                || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+                || password.length < 12 || password.length > 128) {
+                throw new Error("Enter your name, student ID, a valid college email, and a password between 12 and 128 characters.");
             }
             const result = await db().auth.signUp({
-                email, password, options: { data: { full_name: fullName, student_id: studentId } }
+                email,
+                password,
+                options: {
+                    data: { full_name: fullName, student_id: studentId },
+                    emailRedirectTo: new URL("admin-login.html", window.location.href).href
+                }
             });
             if (result.error) throw result.error;
             if (!result.data.user) throw new Error("The account could not be created.");
-            if (result.data.session) await db().auth.signOut();
+            const requiresEmailConfirmation = !result.data.session;
+            if (result.data.session) {
+                const signOut = await db().auth.signOut();
+                if (signOut.error) throw signOut.error;
+            }
             return {
                 user: { email },
-                message: "Account created. Verify your email if prompted, then sign in with your student account."
+                requiresEmailConfirmation,
+                message: requiresEmailConfirmation
+                    ? "Account created. Check your inbox for the verification link, then sign in with your email and password."
+                    : "Account created. You can now sign in with your email and password."
             };
+        },
+        async resendSignupConfirmation(email) {
+            const normalizedEmail = String(email || "").trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
+                throw new Error("Enter your college email first.");
+            }
+            const emailRedirectTo = new URL("admin-login.html", window.location.href).href;
+            const result = await db().auth.resend({
+                type: "signup", email: normalizedEmail, options: { emailRedirectTo }
+            });
+            if (result.error) throw result.error;
+        },
+        async requestPasswordReset(email) {
+            const normalizedEmail = String(email || "").trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
+                throw new Error("Enter a valid email address.");
+            }
+            const redirectTo = new URL("reset-password.html", window.location.href).href;
+            const result = await db().auth.resetPasswordForEmail(normalizedEmail, { redirectTo });
+            if (result.error) throw result.error;
+        },
+        async updatePassword(password) {
+            const secret = String(password || "");
+            if (secret.length < 12 || secret.length > 128) {
+                throw new Error("Choose a password between 12 and 128 characters.");
+            }
+            const session = await db().auth.getSession();
+            if (session.error) throw session.error;
+            if (!session.data.session) throw new Error("This password reset link is invalid or has expired. Request a new link.");
+            const result = await db().auth.updateUser({ password: secret });
+            if (result.error) throw result.error;
+            return result.data.user;
         },
         async logout() { data(await db().auth.signOut()); },
         async getItems() {
@@ -467,23 +528,71 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelectorAll("[data-auth-link]");
-    if (!links.length) return;
-    try {
-        const user = await FindIt.getSession();
-        links.forEach(link => {
-            if (!user || (user.role !== "student" && !(user.role === "authority" && user.approvalStatus === "approved"))) {
-                link.href = "admin-login.html"; link.textContent = "Sign In";
-            } else if (user.role === "authority") {
-                link.href = "admin.html"; link.textContent = "Authority Portal";
-            } else {
-                link.href = "profile.html"; link.textContent = "My Reports";
-            }
+    const providedSignOut = document.getElementById("logoutButton");
+    let signOutButton = providedSignOut;
+    if (!signOutButton) {
+        const actions = document.querySelector(".nav-actions");
+        if (actions) {
+            signOutButton = document.createElement("button");
+            signOutButton.type = "button";
+            signOutButton.className = "btn btn-outline";
+            signOutButton.textContent = "Sign out";
+            signOutButton.hidden = true;
+            signOutButton.setAttribute("data-auth-signout", "");
+            actions.append(signOutButton);
+            signOutButton.addEventListener("click", async () => {
+                signOutButton.disabled = true;
+                try {
+                    await FindIt.logout();
+                    window.location.assign("index.html");
+                } catch (error) {
+                    console.error(error);
+                    signOutButton.disabled = false;
+                }
+            });
+        }
+    } else {
+        signOutButton.hidden = true;
+    }
+    if (!links.length && !signOutButton) return;
+
+    const setSignedOutLinks = () => links.forEach(link => {
+        link.href = "admin-login.html";
+        link.textContent = "Sign In";
+    });
+    const refreshLinks = async () => {
+        try {
+            const user = await FindIt.getSession();
+            if (signOutButton) signOutButton.hidden = !user;
+            links.forEach(link => {
+                if (!user) {
+                    link.href = "admin-login.html";
+                    link.textContent = "Sign In";
+                } else if (user.role === "authority") {
+                    link.href = "admin.html";
+                    link.textContent = "Authority Portal";
+                } else {
+                    link.href = "profile.html";
+                    link.textContent = "My Reports";
+                }
+            });
+        } catch (error) {
+            if (signOutButton) signOutButton.hidden = true;
+            setSignedOutLinks();
+            if (!window.FindItConfigError) console.error(error);
+        }
+    };
+
+    setSignedOutLinks();
+    void refreshLinks();
+    const auth = window.supabaseClient?.auth;
+    if (auth?.onAuthStateChange) {
+        const { data } = auth.onAuthStateChange(() => {
+            window.setTimeout(() => void refreshLinks(), 0);
         });
-    } catch (error) {
-        links.forEach(link => { link.href = "admin-login.html"; link.textContent = "Sign In"; });
-        if (!window.FindItConfigError) console.error(error);
+        window.addEventListener("pagehide", () => data?.subscription?.unsubscribe(), { once: true });
     }
 });
 

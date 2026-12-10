@@ -7,9 +7,11 @@ FindIt is a campus lost and found app designed to use Supabase Auth, Postgres, R
 1. Create a Supabase project in the Supabase Dashboard. Choose a region near your college and save the database password securely.
 2. In the Supabase Dashboard, open SQL Editor and run all of supabase/schema.sql.
 3. Open the project's Connect dialog or Settings > API Keys. Copy the Project URL and the publishable key (preferred) or legacy anon key into js/supabase-config.js.
-4. In Authentication > URL Configuration, set the site URL to http://localhost:8000 and add http://localhost:8000/** to allowed redirect URLs. Add the production site URL before deployment.
-5. In Authentication > Providers, enable Email. Email confirmation is recommended. Configure an SMTP provider before production so confirmation messages can be delivered reliably.
+4. In Authentication > URL Configuration, set the site URL to http://localhost:8000 for local use. Add http://localhost:8000/** and your deployed site to allowed redirect URLs. For Vercel, include https://your-project.vercel.app/** (and your custom domain if used) so signup and password recovery can return to FindIt.
+5. In Authentication > Providers, enable Email. Set the Auth password minimum to 12 characters to match the app's validation. Email confirmation is recommended. Configure an SMTP provider before production so confirmation and recovery messages can be delivered reliably.
 6. Start the local web server with npm start, then open http://localhost:8000.
+
+The sign-in page uses Supabase email/password authentication. Student registration creates a student-only profile through the database trigger in `supabase/schema.sql`; authority roles cannot be supplied by the browser. If email confirmation is enabled, the sign-in page can resend the verification email. Password recovery emails return to `reset-password.html`, where a valid recovery session can set a new password. The confirmation and recovery redirect URLs must be in Supabase's allowed redirect URLs.
 
 The Supabase project URL and publishable/anon key are designed for browser use. Never paste a secret key or service-role key into this app. RLS is the security boundary for every browser request.
 

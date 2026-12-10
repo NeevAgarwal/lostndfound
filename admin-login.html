@@ -12,7 +12,7 @@
     <section class="auth-card">
         <a class="logo" href="index.html">Find<span>It</span></a>
         <h1>FindIt account</h1>
-        <p>Students can use their account after registration and any required email verification. College authority accounts are provisioned by the project administrator.</p>
+        <p>Sign in with your college email and password. Your Student ID is used for college verification; it is not a sign-in credential. Authority accounts are provisioned by the project administrator.</p>
 
         <div class="auth-tabs" role="tablist" aria-label="Account actions">
             <button type="button" class="btn btn-primary" id="showLoginButton" aria-selected="true">Sign In</button>
@@ -20,26 +20,29 @@
         </div>
 
         <div id="authMessage" class="form-message" hidden aria-live="polite"></div>
+        <button type="button" id="resendConfirmationButton" class="auth-action-link" hidden>Resend verification email</button>
 
         <form id="loginForm" class="report-form auth-form">
             <label for="loginEmail">College email</label>
-            <input type="email" id="loginEmail" autocomplete="username" required>
+            <input type="email" id="loginEmail" name="email" autocomplete="username" maxlength="254" required>
             <label for="loginPassword">Password</label>
-            <input type="password" id="loginPassword" autocomplete="current-password" required>
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" required>
+            <div class="auth-form-meta"><a href="forgot-password.html">Forgot password?</a></div>
             <button type="submit" class="btn btn-primary">Sign In</button>
         </form>
 
         <form id="registerForm" class="report-form auth-form" hidden>
             <label for="registerName">Full name</label>
-            <input type="text" id="registerName" maxlength="100" autocomplete="name" required>
+            <input type="text" id="registerName" name="fullName" maxlength="120" autocomplete="name" required>
             <label for="registerStudentId">Student ID</label>
-            <input type="text" id="registerStudentId" maxlength="50" autocomplete="off" required>
+            <input type="text" id="registerStudentId" name="studentId" maxlength="80" autocomplete="off" aria-describedby="studentIdHelp" required>
+            <small id="studentIdHelp" class="field-help">Used by college staff for in-person verification. You sign in with your email.</small>
             <label for="registerEmail">College email</label>
-            <input type="email" id="registerEmail" maxlength="254" autocomplete="email" required>
+            <input type="email" id="registerEmail" name="email" maxlength="254" autocomplete="email" required>
             <label for="registerPassword">Password (12 characters minimum)</label>
-            <input type="password" id="registerPassword" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <input type="password" id="registerPassword" name="password" minlength="12" maxlength="128" autocomplete="new-password" required>
             <label for="confirmPassword">Confirm password</label>
-            <input type="password" id="confirmPassword" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <input type="password" id="confirmPassword" name="confirmPassword" minlength="12" maxlength="128" autocomplete="new-password" required>
             <button type="submit" class="btn btn-primary">Create Account</button>
         </form>
 
